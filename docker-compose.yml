@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  axelera_ros2_node:
+    build: .
+    container_name: axelera_voyager_ros2_container
+    volumes:
+      - ./src:/ros2_ws/src
+      # If needed, you can also mount the video file to be analyzed inside the container
+      # - ./video.mp4:/ros2_ws/video.mp4
+    # The container may require elevated privileges for Metis card (PCIe) and IPC management.
+    # You may also need to pass through the PCIe device (device passthrough):
+    # devices:
+    #   - "/dev/bus/pci:/dev/bus/pci" 
+    network_mode: host
+    environment:
+      - ROS_DOMAIN_ID=0
+    command: /bin/bash -c "source /opt/ros/humble/setup.bash && colcon build && source install/setup.bash && ros2 run axelera_ros2_pkg detection_publisher"
